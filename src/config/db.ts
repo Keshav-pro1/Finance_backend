@@ -1,16 +1,16 @@
 import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
 import { seedAdminUser } from "../utils/seeder";
-
-let mongoServer: MongoMemoryServer;
 
 export const connectDB = async () => {
   try {
-    mongoServer = await MongoMemoryServer.create();
-    const uri = mongoServer.getUri();
+    const uri = process.env.MONGO_URI;
+    
+    if (!uri) {
+      throw new Error("MONGO_URI is not defined in environment variables");
+    }
 
     await mongoose.connect(uri);
-    console.log(`Connected to in-memory MongoDB at ${uri}`);
+    console.log(`Connected to MongoDB at ${mongoose.connection.host}`);
 
     // Seed initial admin user
     await seedAdminUser();
@@ -22,7 +22,4 @@ export const connectDB = async () => {
 
 export const disconnectDB = async () => {
   await mongoose.disconnect();
-  if (mongoServer) {
-    await mongoServer.stop();
-  }
 };

@@ -6,7 +6,20 @@ import { User } from '../models/User';
 // @route   GET /api/users
 // @access  Private/Admin
 export const getUsers = asyncHandler(async (req: Request, res: Response) => {
-  const users = await User.find({}).select('-password');
+  const { role, status, startDate, endDate } = req.query;
+  
+  const query: any = {};
+  
+  if (role) query.role = role;
+  if (status) query.status = status;
+  
+  if (startDate || endDate) {
+    query.createdAt = {};
+    if (startDate) query.createdAt.$gte = new Date(startDate as string);
+    if (endDate) query.createdAt.$lte = new Date(endDate as string);
+  }
+
+  const users = await User.find(query).select('-password');
   res.json({ success: true, data: users });
 });
 
